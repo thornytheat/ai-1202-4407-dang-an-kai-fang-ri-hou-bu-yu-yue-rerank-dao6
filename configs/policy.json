@@ -17,7 +17,8 @@
   "half_life": 75,
   "event_horizon": 1800,
   "actions": [
-    "acknowledge"
+    "acknowledge",
+    "correct"
   ],
   "shared_history": false,
   "citations": false,

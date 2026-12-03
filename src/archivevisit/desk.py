@@ -113,12 +113,14 @@ class VisitDesk:
         names = {visit_candidate.reservation_code for visit_candidate in visit_hits.matches}
         matched_entries = tuple(visit for visit in guarded.accepted if visit.reservation_code in names)
         ancestry['observations'], wait_profile_signals = self.features.at(archive_register_transaction, matched_entries, at)
-        season_current = self.receipts.history(archive_register_transaction, attendant, tour_request['subject'], at)
+        season_current, confirmation_audit = self.receipts.confirmations(archive_register_transaction, attendant, tour_request['subject'], at,
+                                                                         self.catalog, catalog_version['generation'])
         control = self.experiments.assignment(archive_register_transaction, tour_request, tour_request_demand, at, now) if self.experiments is not None else None
         seating_sheet_selection = self.decider.choose(matched_entries, visit_hits.matches, wait_profile_signals, words, tour_request_demand, tour_request, at, season_current, control)
         if self.experiments is not None and seating_sheet_selection.lines:
             ancestry['experiments'] = live['experiments']
             self.experiments.log_display(archive_register_transaction, control, seating_sheet_selection.details['routing'], now)
+        seating_sheet_selection.details['confirmations'] = confirmation_audit
         seating_sheet_selection.details['signal_summary'] = selection_counts(wait_profile_signals)
         seating_sheet_selection.details['signal_freshness'] = freshness(wait_profile_signals,self.settings['feature_ttl'])
         binding = WaitlistPacketBinding(ancestry, live, visit_hits.context_key)

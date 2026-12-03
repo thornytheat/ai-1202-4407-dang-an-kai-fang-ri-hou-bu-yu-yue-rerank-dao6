@@ -85,6 +85,10 @@ CREATE TABLE IF NOT EXISTS actions (
     PRIMARY KEY(principal, action_id)
 );
 CREATE INDEX IF NOT EXISTS actions_item ON actions(item_id, kind, happened);
+CREATE TABLE IF NOT EXISTS corrections (
+    principal TEXT NOT NULL, target TEXT NOT NULL, action_id TEXT NOT NULL,
+    happened INTEGER NOT NULL, PRIMARY KEY(principal, target)
+);
 '''
 
 
@@ -194,3 +198,23 @@ class VisitJournal:
     def save_action(self, attendant_principal, action_id, request_id, item_id, kind, happened, extra):
         statement = 'INSERT INTO actions(extra,happened,kind,item_id,request_id,action_id,principal) VALUES (?,?,?,?,?,?,?)'
         self.sql.execute(statement,[encoded(extra),happened,kind,item_id,request_id,action_id,attendant_principal])
+
+
+    def acknowledgements(self, attendant_principal, kind, item_id, at):
+        statement = ('SELECT action_id,extra FROM actions WHERE principal=:reader AND kind=:kind AND item_id=:item '
+                     'AND happened<=:at ORDER BY happened DESC,rowid DESC')
+        rows = self.sql.execute(statement,{'reader':attendant_principal,'kind':kind,'item':item_id,'at':at})
+        return [{'action_id':visit['action_id'],'extra':json.loads(visit['extra'])} for visit in rows]
+
+
+    def corrected(self, attendant_principal, target):
+        statement = 'SELECT 1 FROM corrections WHERE principal=? AND target=?'
+        return self.sql.execute(statement,(attendant_principal,target)).fetchone() is not None
+
+
+    def save_correction(self, attendant_principal, target, action_id, happened):
+        statement = 'INSERT INTO corrections(principal,target,action_id,happened) VALUES (?,?,?,?)'
+        try:
+            self.sql.execute(statement,(attendant_principal,target,action_id,happened))
+        except sqlite3.IntegrityError:
+            raise Problem('correction_conflict', target, 409) from None

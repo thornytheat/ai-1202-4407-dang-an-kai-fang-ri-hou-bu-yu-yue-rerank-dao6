@@ -50,13 +50,17 @@ def plan(visit_candidates, view, settings):
 
 
 def decide(visit_candidates, view, settings):
+    confirmed = {event['item_id'] for event in view.events}
     eligible = [item for item in visit_candidates if item.entry.remaining_seats >= view.demand.amount]
     def urgency(item, repeats):
         minutes = (item.entry.bookings_close - view.at) / 60
         waits = item.feature.value * 60
         return (waits - min(minutes, waits) * 0.2 + repeats * settings['repetition_penalty'], minutes)
+    def priority(item, repeats):
+        # Sessions confirmed as already seen give way to every unconfirmed candidate.
+        return (item.reservation_code in confirmed, *urgency(item, repeats))
 
-    seating_sheet_issued, branches = diversify(eligible, view.limit, settings['group_cap'], 'archive_branch', urgency)
+    seating_sheet_issued, branches = diversify(eligible, view.limit, settings['group_cap'], 'archive_branch', priority)
     season_status = 'waitlist_arranged' if seating_sheet_issued else 'party_too_large'
     return BranchBalancingDecision(placed(seating_sheet_issued, view.limit, view.demand.amount, 'branch_waitlist_priority'), season_status,
                     reasons={'party_exceeds_capacity': len(visit_candidates) - len(eligible)}, details={'branches': branches})

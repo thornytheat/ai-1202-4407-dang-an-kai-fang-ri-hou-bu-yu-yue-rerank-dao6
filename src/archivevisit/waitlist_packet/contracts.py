@@ -2,6 +2,9 @@ from dataclasses import dataclass
 
 from ..storage import Problem, as_object, key
 
+CONFIRM = 'acknowledge'
+CORRECT = 'correct'
+
 
 @dataclass(frozen=True)
 class WaitlistPacketAction:

@@ -1,8 +1,8 @@
 import json
 
 from ..storage import Problem, encoded, fingerprint
-from .audit import action_signature, assemble, event_target, occurrences, outcome_view, verified
-from .contracts import WaitlistPacketAction
+from .audit import action_signature, assemble, event_target, fold_confirmations, occurrences, outcome_view, resolve_confirmation, verified
+from .contracts import CONFIRM, CORRECT, WaitlistPacketAction
 
 
 class WaitlistPacketReceipts:
@@ -51,6 +51,32 @@ class WaitlistPacketReceipts:
         return occurrences(archive_register_transaction, attendant, subject, at, self.settings['event_horizon'], self.settings['actions'],
                            self.settings['shared_history'])
 
+    def confirmations(self, archive_register_transaction, attendant, subject, at, catalog, generation):
+        active, disregarded = fold_confirmations(self.history(archive_register_transaction, attendant, subject, at))
+        births = catalog.instance_generations(archive_register_transaction, [event['item_id'] for event in active], generation)
+        applied = []
+        for event in active:
+            birth = births.get(event['item_id'])
+            seen = event.get('catalog_generation')
+            if seen is None:
+                disregarded.append(event | {'reason': 'session_unverified'})
+            elif birth is None:
+                disregarded.append(event | {'reason': 'session_withdrawn'})
+            elif seen < birth:
+                # Withdrawn and later republished: the new session must not inherit the old confirmation.
+                disregarded.append(event | {'reason': 'session_reopened'})
+            else:
+                applied.append(event)
+        def describe(event):
+            view = {'action_id': event['action_id'], 'item_id': event['item_id'], 'happened': event['happened']}
+            if 'reason' in event:
+                view['reason'] = event['reason']
+            return view
+        ordered = lambda group: sorted(group, key=lambda event: (event['happened'], event['record_sequence']))
+        audit = {'applied': [describe(event) for event in ordered(applied)],
+                 'disregarded': [describe(event) for event in ordered(disregarded)]}
+        return applied, audit
+
     def feedback(self, archive_register_transaction, attendant, raw, time, editions, recheck):
         action = WaitlistPacketAction.read(raw)
         if self.settings['shared_history'] and attendant not in self.settings['feedback_authorities']:
@@ -68,7 +94,13 @@ class WaitlistPacketReceipts:
             raise Problem('early_feedback', 'feedback cannot precede the decision')
         entry_cap_target = event_target(answer, action.item_id, action.kind)
         routing = answer['details'].get('routing', {})
-        archive_register_transaction.save_action(attendant, action.action_id, action.request_id, entry_cap_target, action.kind, time,
-                       {'signature': signature, 'subject': answer['subject'], 'note': action.note,
-                        'variant': routing.get('variant'), 'experiment': routing.get('name')})
+        extra = {'signature': signature, 'subject': answer['subject'], 'note': action.note,
+                 'variant': routing.get('variant'), 'experiment': routing.get('name')}
+        if action.kind == CONFIRM:
+            # Bind the confirmation to the roster generation it was issued against.
+            extra['catalog_generation'] = answer['binding']['query_editions']['catalog']['generation']
+        elif action.kind == CORRECT:
+            extra['corrects'] = resolve_confirmation(archive_register_transaction, attendant, answer['subject'], entry_cap_target, time)
+            archive_register_transaction.save_correction(attendant, extra['corrects'], action.action_id, time)
+        archive_register_transaction.save_action(attendant, action.action_id, action.request_id, entry_cap_target, action.kind, time, extra)
         return {'action_id': action.action_id, 'recorded_at': time, 'duplicate': False}

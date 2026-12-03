@@ -21,3 +21,5 @@
 ## 签发与反馈
 
 `visit_waitlist` 是最终列表，`selection` 是给档案馆活动排班员的业务摘要。`rejected` 给出过滤原因汇总，未授权条目不参与候选统计。`binding` 记录目录、词典、限制和观测版本。上游换版后旧回执返回 `edition_changed`，客户端以新请求编号重新查询。反馈字段为 `request_id, action_id, kind, item_id, note`，同一 `action_id` 可安全重试。
+
+反馈 `kind` 支持 `acknowledge`（确认看过该场次）与 `correct`（更正误点）。确认按回执绑定的目录世代记录，生效的确认会把该场次在后续候补排序中往后排；`correct` 针对同一读者同一业务下该场次最新一笔确认，一笔确认只接受一份更正，后来的相反更正得到 `correction_conflict`，没有可更正的确认时返回 `confirmation_missing`。所有记录只追加不回改：晚到的更正不影响入账时刻之前查到的候补位次。名册换版后，仅改说明的场次保留确认，撤下后重刊的场次属于新场次，不继承旧确认。回执 `details.confirmations` 列出参与本次重排的确认（`applied`）与被忽略的确认及原因（`disregarded`，如 `corrected`、`superseded`、`session_reopened`、`session_withdrawn`、`session_unverified`）。

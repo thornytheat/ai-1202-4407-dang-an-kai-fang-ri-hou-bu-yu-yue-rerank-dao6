@@ -49,3 +49,20 @@ class ReservationRoundsCatalog:
     def at(self, archive_register_transaction, at):
         archive_register_version = archive_register_transaction.edition('catalog', at=at)
         return archive_register_version.marker, self.snapshots.load(archive_register_version)
+
+    def instance_generations(self, archive_register_transaction, identifiers, generation):
+        # Birth generation of each identifier's uninterrupted presence: a withdraw
+        # starts a new session instance, an upsert (even a rewritten detail) does not.
+        births = {}
+        pending = set(identifiers)
+        for serial in range(generation, -1, -1):
+            if not pending:
+                break
+            snapshot = archive_register_transaction.edition('catalog', generation=serial).value or {}
+            for identifier in tuple(pending):
+                state = snapshot.get(identifier)
+                if state is None or state.get('entry') is None:
+                    pending.discard(identifier)
+                    if serial < generation:
+                        births[identifier] = serial + 1
+        return births

@@ -28,5 +28,9 @@
 | TRAP-50 | 两个通道原始分数尺度不同 | 原始分值较大的路线盖过其他候选 | 按名次融合并用固定输入对账 | `src/archivevisit/session_finder/matching.py` | `tests/test_session_finder.py::TestRecall::test_reciprocal_rank_resists_raw_score_scale` |
 | TRAP-53 | 无关的长查询和当前请求混跑 | 跨请求状态影响当前分数 | 每个查询用自己的词集合与上下文 | `src/archivevisit/session_finder/service.py` | `tests/test_session_finder.py::TestRecall::test_prior_query_does_not_change_scores_for_current_request` |
 | TRAP-54 | 更新词典、目录或权限后继续使用旧回执 | 新版本仍返回旧候选或旧证据 | 为索引键和回执绑定上游版本 | `src/archivevisit/waitlist_packet/audit.py` | `tests/test_waitlist_packet.py::TestReceipt::test_stale_receipt_rejected_even_on_repeat` |
+| TRAP-56 | 已确认看过的场次仍排在前面 | 确认记录没有进入排序 | 生效确认作为排序键把场次往后排 | `src/archivevisit/branch_balancing/selection.py` | `tests/test_confirmation_reorder.py::TestDemotion::test_confirmed_sessions_rank_behind_unconfirmed` |
+| TRAP-57 | 同一笔确认同时收到两份相反更正 | 两份更正都生效互相覆盖 | 更正按确认目标唯一落库，后到者拒绝 | `src/archivevisit/waitlist_packet/service.py` | `tests/test_confirmation_reorder.py::TestConfirmationReorder::test_concurrent_opposite_corrections_only_one_takes_effect` |
+| TRAP-58 | 更正晚于候补位次入账 | 回读或按原时刻重查的位次被改写 | 记录只追加且按发生时刻截断，回执不可变 | `src/archivevisit/waitlist_packet/audit.py` | `tests/test_confirmation_reorder.py::TestConfirmationReorder::test_late_correction_never_rewrites_positions_seen_before_posting` |
+| TRAP-59 | 场次撤下后照原样重刊 | 重新开办的场次继承旧确认 | 按名册世代判断场次连续在架，仅改说明保留确认 | `src/archivevisit/reservation_rounds/service.py` | `tests/test_confirmation_reorder.py::TestConfirmationReorder::test_reopened_session_does_not_inherit_confirmation` |
 
 版本、金额和数量均以响应中的来源数据复核。单候选倒排分数与解析式对账，放大一路分数后名次融合结果须保持稳定。

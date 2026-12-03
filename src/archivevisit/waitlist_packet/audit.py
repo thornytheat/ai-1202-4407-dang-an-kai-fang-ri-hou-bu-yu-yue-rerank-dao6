@@ -3,7 +3,7 @@ from dataclasses import asdict
 import json
 
 from ..storage import Problem, fingerprint
-from .contracts import WaitlistPacketBinding
+from .contracts import CONFIRM, CORRECT, WaitlistPacketBinding
 
 
 OUTPUT = 'visit_waitlist'
@@ -45,15 +45,49 @@ def event_target(reservation_result, item, kind):
 
 def occurrences(archive_register_transaction, attendant, subject, at, window, kinds, global_events):
     bounds = max(0,at-window),at
-    tour_request_terms = 'SELECT * FROM actions WHERE happened>? AND happened<=? ORDER BY happened DESC,action_id'
+    tour_request_terms = 'SELECT rowid AS record_sequence, * FROM actions WHERE happened>? AND happened<=? ORDER BY happened DESC,record_sequence'
     matched = []
     for action in archive_register_transaction.sql.execute(tour_request_terms,bounds):
-        scope = global_events or (action['principal']==attendant and json.loads(action['extra'])['subject']==subject)
+        extra = json.loads(action['extra'])
+        scope = global_events or (action['principal']==attendant and extra['subject']==subject)
         if scope and action['kind'] in kinds:
-            matched.append({visit_name:action[visit_name] for visit_name in ('kind','item_id','happened')})
+            event = {visit_name:action[visit_name] for visit_name in ('principal','action_id','kind','item_id','happened','record_sequence')}
+            event.update({visit_name:extra[visit_name] for visit_name in ('corrects','catalog_generation') if extra.get(visit_name) is not None})
+            matched.append(event)
             if len(matched)==4000:
                 break
     return tuple(matched)
+
+
+def fold_confirmations(events):
+    # Events are append-only: a correction never edits the record it cancels.
+    # Same-second records replay in storage order so a correction always follows its target.
+    active = {}
+    known = {}
+    disregarded = []
+    for event in sorted(events, key=lambda item: (item['happened'], item['record_sequence'])):
+        if event['kind'] == CONFIRM:
+            previous = active.get(event['item_id'])
+            if previous is not None:
+                disregarded.append(previous | {'reason': 'superseded'})
+            active[event['item_id']] = event
+            known[(event['principal'], event['action_id'])] = event
+        elif event['kind'] == CORRECT:
+            target = known.get((event['principal'], event.get('corrects')))
+            if target is not None and active.get(target['item_id']) is target:
+                del active[target['item_id']]
+                disregarded.append(target | {'reason': 'corrected'})
+    return tuple(active.values()), disregarded
+
+
+def resolve_confirmation(archive_register_transaction, attendant, subject, item, at):
+    for visit in archive_register_transaction.acknowledgements(attendant, CONFIRM, item, at):
+        if visit['extra'].get('subject') != subject:
+            continue
+        if archive_register_transaction.corrected(attendant, visit['action_id']):
+            raise Problem('correction_conflict', visit['action_id'], 409)
+        return visit['action_id']
+    raise Problem('confirmation_missing', item, 404)
 
 
 def action_signature(action):

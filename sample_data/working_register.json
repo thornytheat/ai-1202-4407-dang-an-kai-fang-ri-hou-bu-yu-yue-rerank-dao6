@@ -1,0 +1,185 @@
+{
+  "catalog": {
+    "draft": "morning-register",
+    "expected_generation": 0,
+    "changes": [
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "visit-north",
+        "title": "库房参观目录馆",
+        "detail": "目录馆需要双人登记，开放结束前核对来访证。",
+        "source": "登记点1",
+        "district": "北区",
+        "category": "参观主题甲",
+        "partner": "compatible-primer",
+        "tags": [
+          "库房参观",
+          "公共档案"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000000,
+        "closes": 2051193600,
+        "capacity": 5,
+        "party_size": 2.0,
+        "fallback": 2.8,
+        "quality": 0.92,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "visit-central",
+        "title": "库房参观装订室",
+        "detail": "装订室接纳晚到候补，但必须提前留出引导时间。",
+        "source": "登记点2",
+        "district": "中区",
+        "category": "参观主题乙",
+        "partner": "compatible-primer",
+        "tags": [
+          "库房参观",
+          "公共档案"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000012,
+        "closes": 2051193660,
+        "capacity": 7,
+        "party_size": 2.0,
+        "fallback": 2.8,
+        "quality": 0.83,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "visit-west",
+        "title": "库房参观地方馆",
+        "detail": "地方馆另设手稿展柜入口，按未签到名单释放席位。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "参观主题甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "库房参观",
+          "公共档案"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 5,
+        "party_size": 2.0,
+        "fallback": 2.8,
+        "quality": 0.76,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "visit-training",
+        "title": "库房参观暂避段",
+        "detail": "文书转运期间临时封闭参观动线。",
+        "source": "登记点4",
+        "district": "东区",
+        "category": "参观主题丙",
+        "partner": "specialty-layer",
+        "tags": [
+          "库房参观",
+          "公共档案"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000036,
+        "closes": 2051193780,
+        "capacity": 2,
+        "party_size": 2.0,
+        "fallback": 2.8,
+        "quality": 0.42,
+        "flags": [
+          "closed_archive_transfer"
+        ]
+      }
+    ]
+  },
+  "publication": {
+    "draft": "morning-register",
+    "effective_at": 1780000000
+  },
+  "lexicon": {
+    "expected_generation": 0,
+    "effective_at": 1780000000,
+    "entries": [
+      {
+        "source": "开放档案日",
+        "target": "库房参观",
+        "priority": 20
+      }
+    ]
+  },
+  "policy": {
+    "expected_generation": 0,
+    "effective_at": 1780000000,
+    "rules": []
+  },
+  "observations": {
+    "expected_generation": 0,
+    "effective_at": 1780000000,
+    "rows": [
+      {
+        "identifier": "visit-north",
+        "field": "wait_hours",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "h",
+        "value": 1.0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "visit-central",
+        "field": "wait_hours",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 1,
+        "unit": "min",
+        "value": 150.0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "visit-west",
+        "field": "wait_hours",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "h",
+        "value": 2.0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "visit-training",
+        "field": "wait_hours",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "h",
+        "value": 8.0,
+        "origin": "registered"
+      }
+    ]
+  },
+  "query": {
+    "request_id": "first-look",
+    "subject": "sample-reader",
+    "text": "开放档案日",
+    "at": 1780000400,
+    "amount": 2,
+    "party_size": 2.0,
+    "limit": 4
+  }
+}

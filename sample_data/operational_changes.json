@@ -1,0 +1,242 @@
+{
+  "catalog": {
+    "draft": "late-feed",
+    "expected_generation": 1,
+    "changes": [
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "visit-new",
+        "title": "库房参观修裱室",
+        "detail": "修裱室新增可替补的观摩座位。",
+        "source": "登记点5",
+        "district": "南区",
+        "category": "参观主题乙",
+        "partner": "compatible-primer",
+        "tags": [
+          "库房参观",
+          "公共档案"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000048,
+        "closes": 2051193840,
+        "capacity": 8,
+        "party_size": 2.0,
+        "fallback": 2.8,
+        "quality": 0.95,
+        "flags": []
+      },
+      {
+        "identifier": "visit-training",
+        "operation": "withdraw",
+        "sequence": 2
+      },
+      {
+        "operation": "upsert",
+        "sequence": 0,
+        "identifier": "visit-west",
+        "title": "库房参观地方馆",
+        "detail": "地方馆另设手稿展柜入口，按未签到名单释放席位。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "参观主题甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "库房参观",
+          "公共档案"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 5,
+        "party_size": 2.0,
+        "fallback": 2.8,
+        "quality": 0.76,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "visit-west",
+        "title": "库房参观地方馆",
+        "detail": "地方馆另设手稿展柜入口，按未签到名单释放席位。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "参观主题甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "库房参观",
+          "公共档案"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 8,
+        "party_size": 2.0,
+        "fallback": 2.8,
+        "quality": 0.76,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "visit-west",
+        "title": "库房参观地方馆",
+        "detail": "地方馆另设手稿展柜入口，按未签到名单释放席位。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "参观主题甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "库房参观",
+          "公共档案"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 9,
+        "party_size": 2.0,
+        "fallback": 2.8,
+        "quality": 0.76,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "visit-empty",
+        "title": "库房参观装订室",
+        "detail": "装订室接纳晚到候补，但必须提前留出引导时间。",
+        "source": "登记点2",
+        "district": "中区",
+        "category": "参观主题乙",
+        "partner": "compatible-primer",
+        "tags": [
+          "库房参观",
+          "公共档案"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000012,
+        "closes": 1780000000,
+        "capacity": 7,
+        "party_size": 2.0,
+        "fallback": 2.8,
+        "quality": 0.83,
+        "flags": []
+      }
+    ]
+  },
+  "publication": {
+    "draft": "late-feed",
+    "effective_at": 1780000600
+  },
+  "lexicon": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "entries": [
+      {
+        "source": "开放档案日",
+        "target": "",
+        "priority": 40
+      },
+      {
+        "source": "开放档案日",
+        "target": "库房参观",
+        "priority": 23
+      },
+      {
+        "source": "公共档案",
+        "target": "库房参观",
+        "priority": 12
+      }
+    ]
+  },
+  "policy": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "rules": [
+      {
+        "kind": "suspend",
+        "selector": "identifier",
+        "subject": "visit-north",
+        "opens": 1780000600,
+        "closes": 2051193600,
+        "reason": "room_capacity_changed"
+      }
+    ]
+  },
+  "observations": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "rows": [
+      {
+        "identifier": "visit-new",
+        "field": "wait_hours",
+        "sampled": 1780000590,
+        "received": 1780000615,
+        "schema": 2,
+        "unit": "h",
+        "value": 1.6,
+        "origin": "registered"
+      },
+      {
+        "identifier": "visit-central",
+        "field": "wait_hours",
+        "sampled": 1780000598,
+        "received": 1780000623,
+        "schema": 4,
+        "unit": "min",
+        "value": 0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "visit-west",
+        "field": "wait_hours",
+        "sampled": 1780000900,
+        "received": 1780000925,
+        "schema": 2,
+        "unit": "h",
+        "value": 0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "visit-west",
+        "field": "wait_hours",
+        "sampled": 1780000612,
+        "received": 1780000608,
+        "schema": 2,
+        "unit": "h",
+        "value": 20,
+        "origin": "registered"
+      },
+      {
+        "identifier": "visit-west",
+        "field": "unmapped_metric",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "h",
+        "value": 1,
+        "origin": "registered"
+      }
+    ]
+  },
+  "query": {
+    "request_id": "after-feed",
+    "subject": "sample-reader",
+    "text": "开放档案日",
+    "at": 1780000680,
+    "amount": 2,
+    "party_size": 2.0,
+    "limit": 4
+  }
+}
